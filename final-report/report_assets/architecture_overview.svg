@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040" role="img" aria-labelledby="title desc">
+  <title id="title">차량·비차량 이미지 분류 모델 아키텍처</title>
+  <desc id="desc">64 by 64 RGB 입력을 Baseline CNN, ResNet18 Linear Probing, ResNet18 Fine-tuning의 세 경로로 분류하는 구조와 각 경로의 학습 범위를 보여준다.</desc>
+  <defs>
+    <filter id="shadow" x="-15%" y="-20%" width="130%" height="150%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#18324b" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#66758a"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; fill: #172b43; }
+      .title { font-size: 34px; font-weight: 750; letter-spacing: -0.5px; }
+      .subtitle { font-size: 17px; fill: #63748a; }
+      .colhead { font-size: 17px; font-weight: 700; fill: #43556b; letter-spacing: 0.4px; }
+      .model { font-size: 21px; font-weight: 750; }
+      .tag { font-size: 13px; font-weight: 700; }
+      .block { font-size: 15px; font-weight: 700; }
+      .small { font-size: 13px; fill: #5d6e82; }
+      .tiny { font-size: 11px; fill: #64758a; }
+      .white { fill: #fff; }
+      .arrow { stroke: #66758a; stroke-width: 2.4; fill: none; marker-end: url(#arrow); }
+      .divider { stroke: #dce4ec; stroke-width: 1.4; }
+      .card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.4; rx: 16; filter: url(#shadow); }
+      .mini { fill: #f7f9fc; stroke: #dce4ed; stroke-width: 1.2; rx: 11; }
+      .frozen { fill: #edf2f7; stroke: #d6dee8; stroke-width: 1.2; rx: 10; }
+      .train { fill: #e8f7f3; stroke: #8ed2c2; stroke-width: 1.4; rx: 10; }
+      .blue { fill: #2e7be6; }
+      .teal { fill: #179a83; }
+      .amber { fill: #d58b12; }
+      .muted { fill: #73849a; }
+    </style>
+  </defs>
+  <rect width="1800" height="1040" fill="#f5f8fc"/>
+  <rect x="26" y="24" width="1748" height="992" rx="24" fill="#ffffff" stroke="#e1e8f0" stroke-width="1.5"/>
+
+  <text x="68" y="82" class="title">차량·비차량 이진 분류 아키텍처</text>
+  <text x="70" y="116" class="subtitle">같은 입력과 테스트 분할에서 세 가지 특징 학습 전략을 비교</text>
+
+  <g transform="translate(1110,98)">
+    <rect x="0" y="-13" width="19" height="19" rx="5" fill="#edf2f7" stroke="#d6dee8"/>
+    <text x="29" y="2" class="small">고정된 사전학습 계층</text>
+    <rect x="235" y="-13" width="19" height="19" rx="5" fill="#e8f7f3" stroke="#8ed2c2"/>
+    <text x="264" y="2" class="small">학습되는 계층</text>
+    <path d="M455,-4 H510" class="arrow"/>
+    <text x="523" y="2" class="small">순전파</text>
+  </g>
+
+  <line x1="62" y1="145" x2="1738" y2="145" class="divider"/>
+  <text x="196" y="181" text-anchor="middle" class="colhead">입력 · 전처리</text>
+  <text x="735" y="181" text-anchor="middle" class="colhead">특징 추출기</text>
+  <text x="1325" y="181" text-anchor="middle" class="colhead">분류기</text>
+  <text x="1633" y="181" text-anchor="middle" class="colhead">출력</text>
+
+  <!-- Baseline CNN lane -->
+  <rect x="58" y="202" width="1684" height="222" rx="18" fill="#f8fbff" stroke="#e1eaf5"/>
+  <rect x="58" y="202" width="8" height="222" rx="4" fill="#2e7be6"/>
+  <text x="84" y="232" class="model">Baseline CNN</text>
+  <rect x="264" y="214" width="188" height="27" rx="13" fill="#eaf2ff"/>
+  <text x="358" y="233" text-anchor="middle" class="tag" fill="#2e67b4">전체 1,142,210개 학습</text>
+
+  <rect x="84" y="254" width="218" height="137" class="card"/>
+  <rect x="100" y="271" width="49" height="49" rx="8" fill="#eaf2ff" stroke="#a9c9f3"/>
+  <rect x="109" y="280" width="31" height="31" rx="4" fill="#d5e6fb"/>
+  <circle cx="119" cy="290" r="5" fill="#2e7be6" opacity="0.85"/>
+  <path d="M111,306 L121,297 L127,303 L132,299 L140,307" fill="none" stroke="#4e8fdf" stroke-width="2"/>
+  <text x="164" y="285" class="block">RGB 이미지</text>
+  <text x="164" y="306" class="small">3 × 64 × 64</text>
+  <line x1="103" y1="337" x2="282" y2="337" class="divider"/>
+  <text x="193" y="362" text-anchor="middle" class="block">ToTensor()</text>
+  <text x="193" y="381" text-anchor="middle" class="tiny">픽셀을 [0, 1] 범위로 변환</text>
+
+  <path d="M302,322 H356" class="arrow"/>
+  <rect x="370" y="254" width="718" height="137" class="card"/>
+  <text x="392" y="280" class="block">3개의 합성곱 블록</text>
+  <text x="1066" y="280" text-anchor="end" class="tiny">입력 크기 → 특징 맵 크기</text>
+  <rect x="392" y="296" width="208" height="70" class="mini"/>
+  <text x="496" y="321" text-anchor="middle" class="block">Conv 3×3 · 3→32</text>
+  <text x="496" y="345" text-anchor="middle" class="small">ReLU · MaxPool · 64→32</text>
+  <path d="M604,331 H623" class="arrow"/>
+  <rect x="634" y="296" width="208" height="70" class="mini"/>
+  <text x="738" y="321" text-anchor="middle" class="block">Conv 3×3 · 32→64</text>
+  <text x="738" y="345" text-anchor="middle" class="small">ReLU · MaxPool · 32→16</text>
+  <path d="M846,331 H865" class="arrow"/>
+  <rect x="876" y="296" width="190" height="70" class="mini"/>
+  <text x="971" y="321" text-anchor="middle" class="block">Conv 3×3 · 64→128</text>
+  <text x="971" y="345" text-anchor="middle" class="small">ReLU · MaxPool · 16→8</text>
+
+  <path d="M1088,322 H1141" class="arrow"/>
+  <rect x="1155" y="254" width="332" height="137" class="card"/>
+  <text x="1321" y="279" text-anchor="middle" class="block">Flatten 8,192 → FC 128</text>
+  <text x="1321" y="303" text-anchor="middle" class="small">ReLU · Dropout 0.5</text>
+  <line x1="1180" y1="319" x2="1462" y2="319" class="divider"/>
+  <text x="1321" y="348" text-anchor="middle" class="block">FC 128 → 2</text>
+  <text x="1321" y="371" text-anchor="middle" class="tiny">모든 계층 학습 가능</text>
+  <path d="M1487,322 H1531" class="arrow"/>
+  <rect x="1545" y="276" width="168" height="92" rx="15" fill="#edf4ff" stroke="#c5d9f6" stroke-width="1.3"/>
+  <text x="1629" y="307" text-anchor="middle" class="block">2개 클래스 점수</text>
+  <text x="1629" y="334" text-anchor="middle" class="small">argmax</text>
+  <text x="1629" y="355" text-anchor="middle" class="tiny">Vehicle / Non-Vehicle</text>
+
+  <!-- Linear probing lane -->
+  <rect x="58" y="444" width="1684" height="216" rx="18" fill="#fafbfd" stroke="#e1e8ef"/>
+  <rect x="58" y="444" width="8" height="216" rx="4" fill="#62788e"/>
+  <text x="84" y="475" class="model">ResNet18 · Linear Probing</text>
+  <rect x="396" y="457" width="247" height="27" rx="13" fill="#edf2f7"/>
+  <text x="519" y="476" text-anchor="middle" class="tag" fill="#566b82">사전학습 백본 고정 · FC만 학습</text>
+
+  <rect x="84" y="496" width="218" height="132" class="card"/>
+  <rect x="100" y="514" width="49" height="49" rx="8" fill="#eaf2ff" stroke="#a9c9f3"/>
+  <rect x="109" y="523" width="31" height="31" rx="4" fill="#d5e6fb"/>
+  <circle cx="119" cy="533" r="5" fill="#2e7be6" opacity="0.85"/>
+  <path d="M111,549 L121,540 L127,546 L132,542 L140,550" fill="none" stroke="#4e8fdf" stroke-width="2"/>
+  <text x="164" y="528" class="block">RGB 이미지</text>
+  <text x="164" y="549" class="small">3 × 64 × 64</text>
+  <line x1="103" y1="577" x2="282" y2="577" class="divider"/>
+  <text x="193" y="600" text-anchor="middle" class="small">ToTensor + ImageNet 정규화</text>
+  <text x="193" y="618" text-anchor="middle" class="tiny">mean / std 적용</text>
+
+  <path d="M302,561 H356" class="arrow"/>
+  <rect x="370" y="496" width="718" height="132" class="card"/>
+  <text x="392" y="522" class="block">ImageNet 사전학습 ResNet18 · 특징 벡터 512</text>
+  <rect x="392" y="541" width="111" height="61" class="frozen"/>
+  <text x="447" y="566" text-anchor="middle" class="block">Stem</text>
+  <text x="447" y="587" text-anchor="middle" class="tiny">고정</text>
+  <path d="M507,572 H520" class="arrow"/>
+  <rect x="529" y="541" width="111" height="61" class="frozen"/>
+  <text x="584" y="566" text-anchor="middle" class="block">Layer 1</text>
+  <text x="584" y="587" text-anchor="middle" class="tiny">64 채널 · 고정</text>
+  <path d="M644,572 H657" class="arrow"/>
+  <rect x="666" y="541" width="111" height="61" class="frozen"/>
+  <text x="721" y="566" text-anchor="middle" class="block">Layer 2</text>
+  <text x="721" y="587" text-anchor="middle" class="tiny">128 채널 · 고정</text>
+  <path d="M781,572 H794" class="arrow"/>
+  <rect x="803" y="541" width="111" height="61" class="frozen"/>
+  <text x="858" y="566" text-anchor="middle" class="block">Layer 3</text>
+  <text x="858" y="587" text-anchor="middle" class="tiny">256 채널 · 고정</text>
+  <path d="M918,572 H931" class="arrow"/>
+  <rect x="940" y="541" width="126" height="61" class="frozen"/>
+  <text x="1003" y="566" text-anchor="middle" class="block">Layer 4</text>
+  <text x="1003" y="587" text-anchor="middle" class="tiny">512 채널 · 고정</text>
+
+  <path d="M1088,561 H1141" class="arrow"/>
+  <rect x="1155" y="496" width="332" height="132" class="card"/>
+  <rect x="1175" y="516" width="292" height="82" class="train"/>
+  <text x="1321" y="545" text-anchor="middle" class="block">Global Average Pooling</text>
+  <text x="1321" y="568" text-anchor="middle" class="small">512 특징 → FC 512 → 2</text>
+  <text x="1321" y="588" text-anchor="middle" class="tiny">학습 가능 파라미터 1,026</text>
+  <path d="M1487,561 H1531" class="arrow"/>
+  <rect x="1545" y="516" width="168" height="92" rx="15" fill="#edf4ff" stroke="#c5d9f6" stroke-width="1.3"/>
+  <text x="1629" y="547" text-anchor="middle" class="block">2개 클래스 점수</text>
+  <text x="1629" y="574" text-anchor="middle" class="small">argmax</text>
+  <text x="1629" y="595" text-anchor="middle" class="tiny">Vehicle / Non-Vehicle</text>
+
+  <!-- Fine tuning lane -->
+  <rect x="58" y="680" width="1684" height="216" rx="18" fill="#fffaf1" stroke="#f0e4cc"/>
+  <rect x="58" y="680" width="8" height="216" rx="4" fill="#d58b12"/>
+  <text x="84" y="711" class="model">ResNet18 · Fine-tuning</text>
+  <rect x="366" y="693" width="311" height="27" rx="13" fill="#fff0d4"/>
+  <text x="521" y="712" text-anchor="middle" class="tag" fill="#a66c0d">Stem–Layer 3 고정 · Layer 4와 FC 학습</text>
+
+  <rect x="84" y="732" width="218" height="132" class="card"/>
+  <rect x="100" y="750" width="49" height="49" rx="8" fill="#eaf2ff" stroke="#a9c9f3"/>
+  <rect x="109" y="759" width="31" height="31" rx="4" fill="#d5e6fb"/>
+  <circle cx="119" cy="769" r="5" fill="#2e7be6" opacity="0.85"/>
+  <path d="M111,785 L121,776 L127,782 L132,778 L140,786" fill="none" stroke="#4e8fdf" stroke-width="2"/>
+  <text x="164" y="764" class="block">RGB 이미지</text>
+  <text x="164" y="785" class="small">3 × 64 × 64</text>
+  <line x1="103" y1="813" x2="282" y2="813" class="divider"/>
+  <text x="193" y="836" text-anchor="middle" class="small">ToTensor + ImageNet 정규화</text>
+  <text x="193" y="854" text-anchor="middle" class="tiny">mean / std 적용</text>
+
+  <path d="M302,797 H356" class="arrow"/>
+  <rect x="370" y="732" width="718" height="132" class="card"/>
+  <text x="392" y="758" class="block">ImageNet 사전학습 ResNet18 · 특징 벡터 512</text>
+  <rect x="392" y="777" width="111" height="61" class="frozen"/>
+  <text x="447" y="802" text-anchor="middle" class="block">Stem</text>
+  <text x="447" y="823" text-anchor="middle" class="tiny">고정</text>
+  <path d="M507,808 H520" class="arrow"/>
+  <rect x="529" y="777" width="111" height="61" class="frozen"/>
+  <text x="584" y="802" text-anchor="middle" class="block">Layer 1</text>
+  <text x="584" y="823" text-anchor="middle" class="tiny">64 채널 · 고정</text>
+  <path d="M644,808 H657" class="arrow"/>
+  <rect x="666" y="777" width="111" height="61" class="frozen"/>
+  <text x="721" y="802" text-anchor="middle" class="block">Layer 2</text>
+  <text x="721" y="823" text-anchor="middle" class="tiny">128 채널 · 고정</text>
+  <path d="M781,808 H794" class="arrow"/>
+  <rect x="803" y="777" width="111" height="61" class="frozen"/>
+  <text x="858" y="802" text-anchor="middle" class="block">Layer 3</text>
+  <text x="858" y="823" text-anchor="middle" class="tiny">256 채널 · 고정</text>
+  <path d="M918,808 H931" class="arrow"/>
+  <rect x="940" y="777" width="126" height="61" class="train"/>
+  <text x="1003" y="802" text-anchor="middle" class="block">Layer 4</text>
+  <text x="1003" y="823" text-anchor="middle" class="tiny">512 채널 · 학습</text>
+
+  <path d="M1088,797 H1141" class="arrow"/>
+  <rect x="1155" y="732" width="332" height="132" class="card"/>
+  <rect x="1175" y="752" width="292" height="82" class="train"/>
+  <text x="1321" y="781" text-anchor="middle" class="block">Global Average Pooling</text>
+  <text x="1321" y="804" text-anchor="middle" class="small">512 특징 → FC 512 → 2</text>
+  <text x="1321" y="824" text-anchor="middle" class="tiny">학습 가능 파라미터 8,394,754</text>
+  <path d="M1487,797 H1531" class="arrow"/>
+  <rect x="1545" y="752" width="168" height="92" rx="15" fill="#edf4ff" stroke="#c5d9f6" stroke-width="1.3"/>
+  <text x="1629" y="783" text-anchor="middle" class="block">2개 클래스 점수</text>
+  <text x="1629" y="810" text-anchor="middle" class="small">argmax</text>
+  <text x="1629" y="831" text-anchor="middle" class="tiny">Vehicle / Non-Vehicle</text>
+
+  <line x1="62" y1="921" x2="1738" y2="921" class="divider"/>
+  <text x="70" y="957" class="small"><tspan font-weight="700" fill="#172b43">공통 학습 설정</tspan>  Cross Entropy · Adam · batch size 64 · 10 epochs · Validation loss 최저 체크포인트 선택</text>
+  <text x="70" y="984" class="tiny">Baseline LR 0.001 · Linear Probing FC LR 0.001 · Fine-tuning Layer 4 LR 0.0001 / FC LR 0.001 · ResNet18 전체 파라미터 11,177,538</text>
+</svg>
